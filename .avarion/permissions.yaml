@@ -1,0 +1,52 @@
+# Avarion AI Governance Configuration
+# Fintech Core - Financial Services Platform
+#
+# Security Policy: AI-assisted code generation is allowed in most areas,
+# but BLOCKED in security-critical zones to maintain compliance with
+# SOC2 and PCI-DSS requirements.
+
+version: "1.0"
+default_policy: allow
+
+rules:
+  # Block ALL AI agents from modifying encryption and security code
+  - agent: "*"
+    paths:
+      - "src/internal/**"
+    allowed: false
+    reason: "Security-critical encryption code requires human review and security team approval"
+
+  # Allow Copilot for general API development
+  - agent: "copilot"
+    paths:
+      - "src/api/**"
+      - "src/utils/**"
+    allowed: true
+
+  # Allow Claude for service layer development
+  - agent: "claude-code"
+    paths:
+      - "src/services/**"
+      - "src/utils/**"
+    allowed: true
+
+  # Allow Cursor for utility functions
+  - agent: "cursor"
+    paths:
+      - "src/utils/**"
+    allowed: true
+
+# Audit configuration
+audit:
+  enabled: true
+  log_level: "info"
+  include_context: true
+
+# Compliance metadata
+compliance:
+  frameworks:
+    - "SOC2"
+    - "PCI-DSS"
+  data_classification: "confidential"
+  review_required_for:
+    - "src/internal/**"
